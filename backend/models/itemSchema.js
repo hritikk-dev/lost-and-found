@@ -47,5 +47,8 @@ const itemSchema = new mongoose.Schema({
         default : "Pending"
     },
 
-    
-})
+});
+
+const Item = mongoose.model('item',itemSchema);
+
+export default Item;

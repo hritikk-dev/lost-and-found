@@ -1,0 +1,83 @@
+# lost-and-found
+1. user account create krega 
+2. only one admin 
+3. user/admin/staff see all posts
+4. User aur Staff Lost/Found items ki posts create kar sakenge.
+
+student/user 
+
+    > Register / login
+    > Guest ke roop mein all posts dekh sakta hai.
+    > Lost item ki post create kar sakta hai.
+    > Found item ki post create kar sakta hai.
+    > Apni posts edit aur delete kar sakta hai.
+    > Kisi found item par claim request bhej sakta hai.
+    > Apni claim requests ka status dekh sakta hai.
+    > Notifications receive kar sakta hai.
+
+   
+staff
+
+    > Khud register kar sakta hai.
+    > All posts dekh sakta hai.
+    > Lost aur Found posts create kar sakta hai.
+    > Apni posts edit/delete kar sakta hai.
+    > Claim requests receive aur verify kar sakta hai, jab wo post creator ya authorized staff ho.
+    > Item handover process update kar sakta hai, according to permissions.
+
+   
+admin
+
+    > System mein only one Admin account.
+    > All users aur staff manage kar sakta hai.
+    > All posts dekh sakta hai.
+    > Any post delete kar sakta hai.
+    > Fake/inappropriate posts remove kar sakta hai.
+    > Users ko block/unblock kar sakta hai.
+    > Staff ko authorize/deauthorize kar sakta hai.
+    > All claim requests monitor kar sakta hai.
+    > Dashboard statistics dekh sakta hai.
+
+
+
+All users aur staff manage kar sakta hai.
+    > All post dekhna
+    > all user manage krna 
+    > staff account create/manage krna 
+    > any post delet krna 
+    > fake post remove krna 
+    > claim request monitor krna
+    > user block/unblock krna 
+
+
+3. Lost and Found ke important features
+    
+    Feature	Description
+    Lost Items >>> Khoi hui item ki post
+    Found Items	>>> Mili hui item ki post
+    Search	Item >>> search karna
+    Filter	Category aur location se filter
+    Claim Request >>>	Item apna hone ka claim karna
+    My Posts >>>	Apni uploaded posts dekhna
+    Notifications	>>> Claim request aur status updates
+    Item Status	Lost, Found, Claimed, Returned
+    Image Upload >>>>	Item ki photo upload
+    Report Post	Fake ya inappropriate post report
+
+4. item category
+    Electronic
+    Stationary
+    Personal Item
+    Other
+
+Example: Found Item Workflow
+    1. User Found Item post karega
+    Example: College library mein ek mobile mila.
+    2. Owner Claim Request bhejega
+    Owner item ki details provide karega.
+    3. Post Creator / Authorized Staff verify karega
+    Ownership verify karne ke baad request accept ya reject karega.
+    4. Item Returned
+    Item owner ko handover kar diya jayega.
+
+

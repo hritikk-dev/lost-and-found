@@ -9,17 +9,22 @@ const UserSchema = new mongoose.Schema({
         type : String,
         required : true
     },
+
+    mobile : {
+        type : String,
+    },
+
     email : {
         type : String,
-        unique : true,
-        required : true,
+        // unique : true,
+        // required : true,
         lowercase : true,
         trim : true  // String ke starting and ending se space ko remove krta hai 
     },
 
     password : {
         type : String,
-        required : true,
+        // required : true,
         minlength : 6,
         select : false
     },
@@ -28,7 +33,7 @@ const UserSchema = new mongoose.Schema({
         type: String,
         trim: true,
         sparse: true,
-        unique: true
+        // unique: true
     },
 
     department: {
@@ -48,8 +53,8 @@ const UserSchema = new mongoose.Schema({
 
     role: {
         type: String,
-        enum: ['student', 'staff', 'admin'],
-        default: 'student'
+        enum: ["student", "staff", "admin"],
+        default: "student"
     },
 
     profileImage: {
@@ -80,7 +85,7 @@ UserSchema.pre('save', async function (){
 
 
 // compare password during login
-userSchema.methods.comparePassword = async function (enteredPassword) {
+UserSchema.methods.comparePassword = async function (enteredPassword) {
 
     return await bcrypt.compare(enteredPassword, this.password);
 
@@ -88,7 +93,7 @@ userSchema.methods.comparePassword = async function (enteredPassword) {
 
 
 // create model
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model('User', UserSchema);
 
 // module export
 export default User;
