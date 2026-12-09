@@ -1,6 +1,18 @@
-import {useNavigate} from 'react-router-dom'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 function Signup() {
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name :"",
+    email : "",
+    password :"",
+    confirmPassword :""
+  });
+
+  const [error, setError] = useState(""); 
+  const [loading, setLoading] = useState(false);
+  
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
 

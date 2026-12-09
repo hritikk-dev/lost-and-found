@@ -16,15 +16,15 @@ const UserSchema = new mongoose.Schema({
 
     email : {
         type : String,
-        // unique : true,
-        // required : true,
+        unique : true,
+        required : true,
         lowercase : true,
         trim : true  // String ke starting and ending se space ko remove krta hai 
     },
 
     password : {
         type : String,
-        // required : true,
+        required : true,
         minlength : 6,
         select : false
     },
@@ -57,6 +57,10 @@ const UserSchema = new mongoose.Schema({
         default: "student"
     },
 
+    mobile:{
+        type : String
+    },
+
     profileImage: {
         type: String,
         default: ''
@@ -75,6 +79,7 @@ UserSchema.pre('save', async function (){
 
     // when password is not change or update
     if(!this.isModified('password')){ 
+        console.log("Password is already hassed");
         return;
     }
 

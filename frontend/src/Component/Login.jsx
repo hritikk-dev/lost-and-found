@@ -1,8 +1,55 @@
+import {useState} from "react";
 
 import { useNavigate } from "react-router-dom";
 
 function Login() {
   const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  // Handel loading and error
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handelLogin =async (e)=>{
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try{
+      const response = await fetch("http://localhost:3000/login", {
+        method : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if(!response.ok){
+        throw new Error(data.error || "Login failed");
+      }
+
+      // store JWT token 
+      localStorage.setItem("token", data.token);
+      alert("Login successful!");
+      navigate("/")
+
+    }catch(err){
+      console.log(err);
+      setError(err.message);
+    }
+    finally{
+      setLoading(false);
+    }
+
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid md:grid-cols-2">
@@ -30,7 +77,7 @@ function Login() {
             <p className="text-gray-500 mt-2">Login to your account</p>
           </div>
 
-          <form className="space-y-5">
+          <form onSubmit={handelLogin}  className="space-y-5">
             {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-slate-800 mb-2">
@@ -40,6 +87,9 @@ function Login() {
               <input
                 type="email"
                 placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               />
             </div>
@@ -52,6 +102,9 @@ function Login() {
 
               <input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
                 placeholder="Enter your password"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               />
@@ -60,9 +113,10 @@ function Login() {
             {/* Login Button */}
             <button
               type="submit"
+              disabled={loading}
               className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md"
             >
-              Login
+               {loading ? "Logging in..." : "Login"}
             </button>
 
             <span onClick={()=>{navigate("/Signup")}}
