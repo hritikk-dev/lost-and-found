@@ -9,6 +9,7 @@ const generateToken = (payload) => {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
 
+
 // Sign-up routes
 router.post("/signup", async (req, res) => {
   try {

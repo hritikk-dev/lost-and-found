@@ -1,54 +1,75 @@
 import mongoose from "mongoose";
 
 const itemSchema = new mongoose.Schema({
-    name : {
-        type : String,
-        required : true,
-        trim : true
+
+    name: {
+        type: String,
+        required: true,
+        trim: true
     },
 
-    title : {
-        type : String,
-        trim : true
+    itemType: {
+        type: String,
+        enum: ['Lost', 'Found'],
+        required: true
     },
 
-    description : {
-        type : String,
-        enum : ['Lost', 'Found'],
-        default : "Lost"
+    description: {
+        type: String,
+        required: true
     },
 
-    category : {
-        type : String,
-        enum : ['Book', 'Electronic', 'Wallet', 'Other']
+    category: {
+        type: String,
+        enum: [
+            'Electronics',
+            'Wallet',
+            'Books',
+            'ID Card',
+            'Clothing',
+            'Bags',
+            'Accessories',
+            'Other'
+        ],
+        required: true
     },
 
-    image : {
-        type : String,
+    image: {
+        url: {
+            type: String
+        },
+        public_id: {
+            type: String
+        }
     },
 
-    location : {
-        type : String,
-        required : true
+    location: {
+        type: String,
+        required: true
     },
 
-    date:{
-        type : Date,
-        required : true
+    date: {
+        type: Date,
+        required: true
     },
 
-    additionalDetails :{
-        type : String,
+    additionalDetails: {
+        type: String
     },
 
-    status :{
-        type : String,
-        enum : ["Pending","Complete"],
-        default : "Pending"
+    contact: {
+        type: String,
+        required: true
     },
 
-});
+    status: {
+        type: String,
+        enum: ['Pending', 'Complete'],
+        default: 'Pending'
+    }
 
-const Item = mongoose.model('item',itemSchema);
+}, { timestamps: true });
+
+const Item = mongoose.model('item', itemSchema);
 
 export default Item;
