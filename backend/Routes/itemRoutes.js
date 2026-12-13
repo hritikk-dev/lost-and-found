@@ -58,7 +58,7 @@ router.post("/upload",authMiddleware, upload.single("image"), async(req, res)=>{
 
 
 // Get all items from database
-router.get("/", authMiddleware, async (req, res) => {
+router.get("/", async (req, res) => {
     try {
         console.log("1. fetching start");
         const items = await Item.find()

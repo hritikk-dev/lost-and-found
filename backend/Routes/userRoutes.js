@@ -43,9 +43,23 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email: email })
+    // const user = await User.findOne({ email: email })
+    // .select("+password");
+
+    const user = await User.findOne({ email })
     .select("+password");
 
+console.log("User found:", !!user);
+
+if (user) {
+    console.log("Password match:", await user.comparePassword(password));
+}
+
+if (!user || !(await user.comparePassword(password))) {
+    return res.status(401).json({
+        error: "Invalid credential"
+    });
+}
     // check for user and password found or not
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ error: "Invalid credential" });

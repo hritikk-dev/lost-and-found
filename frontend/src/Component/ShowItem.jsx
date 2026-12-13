@@ -1,116 +1,204 @@
-import React from "react";
-import { useParams } from "react-router-dom";
 
-const lostItems = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    date: "25 Nov 2026",
-    location: "Library Block",
-    description: "Black wireless headphones with a small scratch on the case.",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-  },
-  {
-    id: 2,
-    name: "Student ID Card",
-    category: "ID Card",
-    date: "24 Nov 2026",
-    location: "Canteen",
-    description: "University student ID card lost near the canteen.",
-    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600",
-  },
-  {
-    id: 3,
-    name: "Black Backpack",
-    category: "Bags",
-    date: "23 Nov 2026",
-    location: "Computer Lab",
-    description: "Black backpack containing notebooks and stationery.",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-  },
-  {
-    id: 4,
-    name: "Wrist Watch",
-    category: "Accessories",
-    date: "22 Nov 2026",
-    location: "Block A",
-    description: "A black wrist watch with a round dial.",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-  },
-];
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 
-const ShowItem = () => {
-  // it accept id from dynamic routes
+function ShowItem() {
+
   const { id } = useParams();
+  const navigate = useNavigate();
 
-  const item = lostItems.find((item) => item.id === Number(id));
+  const [item, setItem] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!item) {
-    return <h1>Item Not Found</h1>;
+  // Fetch item details from backend
+  useEffect(() => {
+
+    const fetchItem = async () => {
+
+      try {
+
+        const response = await fetch("http://localhost:3000/items");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch item details");
+        }
+
+        const data = await response.json();
+
+        // Find item using MongoDB ObjectId
+        const selectedItem = data.items.find(
+          (item) => item._id === id
+        );
+
+        if (!selectedItem) {
+          throw new Error("Item not found");
+        }
+
+        setItem(selectedItem);
+
+      } catch (err) {
+
+        console.log("Fetch error:", err.message);
+        setError(err.message);
+
+      } finally {
+
+        setLoading(false);
+
+      }
+    };
+
+    fetchItem();
+
+  }, [id]);
+
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-lg font-semibold text-slate-600">
+          Loading item details...
+        </p>
+      </div>
+    );
   }
 
-  return (
-    <div className="min-h-screen bg-slate-100 flex justify-center items-center px-4 py-10">
-      {/* Details Card */}
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-xl">
-        {/* Image */}
-        <div className="flex justify-center bg-slate-50 p-6">
-          <img
-            src={item.image}
-            alt={item.name}
-            className="h-64 w-64 rounded-xl object-cover shadow-md"
-          />
-        </div>
 
-        {/* Item Information */}
-        <div className="px-8 py-7 text-center">
-          {/* Category */}
-          <span className="inline-block rounded-full bg-blue-100 px-5 py-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
-            {item.category}
-          </span>
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <h2 className="text-xl font-bold text-red-600">
+          {error}
+        </h2>
 
-          {/* Name */}
-          <h1 className="mt-5 text-3xl font-bold text-slate-900">
-            {item.name}
-          </h1>
-
-          {/* Description */}
-          <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-600">
-            {item.description}
-          </p>
-
-          {/* Location */}
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <p className="text-sm font-semibold text-slate-400">
-              LOST LOCATION
-            </p>
-            <p className="mt-2 text-base font-medium text-slate-800">
-              📍 {item.location}
-            </p>
-          </div>
-
-          {/* Date */}
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-slate-400">
-              DATE REPORTED
-            </p>
-            <p className="mt-2 text-base font-medium text-slate-800">
-              {item.date}
-            </p>
-          </div>
-
-          {/* Back Button */}
-          <button
-            onClick={() => window.history.back()}
-            className="mt-8 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-          >
-            ← Back to Lost Items
-          </button>
-        </div>
+        <button
+          onClick={() => navigate(-1)}
+          className="rounded-lg bg-blue-600 px-6 py-3 text-white"
+        >
+          Go Back
+        </button>
       </div>
+    );
+  }
+
+
+  return (
+
+    <div className="min-h-screen bg-slate-100 px-4 py-12">
+
+      <div className="mx-auto max-w-5xl">
+
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="mb-6 font-semibold text-blue-600 hover:text-blue-800"
+        >
+          ← Back to Lost Items
+        </button>
+
+
+        {/* Details Card */}
+        <div className="grid overflow-hidden rounded-2xl bg-white shadow-xl md:grid-cols-2">
+
+          {/* Image */}
+          <div className="flex min-h-80 items-center justify-center bg-slate-50 p-6">
+
+            {item.image?.url ? (
+
+              <img
+                src={item.image.url}
+                alt={item.name}
+                className="max-h-[450px] w-full rounded-xl object-contain"
+              />
+
+            ) : (
+
+              <p className="text-slate-400">
+                No Image Available
+              </p>
+
+            )}
+
+          </div>
+
+
+          {/* Item Information */}
+          <div className="px-8 py-8">
+
+            {/* Item Type */}
+            <span className="inline-block rounded-full bg-blue-100 px-5 py-2 text-sm font-semibold uppercase text-blue-700">
+              {item.itemType} Item
+            </span>
+
+
+            {/* Category */}
+            <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-blue-600">
+              {item.category}
+            </p>
+
+
+            {/* Name */}
+            <h1 className="mt-2 text-3xl font-bold text-slate-900">
+              {item.name}
+            </h1>
+
+
+            {/* Description */}
+            <div className="mt-6">
+
+              <h3 className="font-semibold text-slate-800">
+                Description
+              </h3>
+
+              <p className="mt-2 leading-7 text-slate-600">
+                {item.description || "No description available"}
+              </p>
+
+            </div>
+
+
+            {/* Location */}
+            <div className="mt-6 border-t border-slate-200 pt-5">
+
+              <p className="text-sm font-semibold text-slate-400">
+                LOCATION
+              </p>
+
+              <p className="mt-2 font-medium text-slate-800">
+                📍 {item.location}
+              </p>
+
+            </div>
+
+
+            {/* Date */}
+            <div className="mt-5">
+
+              <p className="text-sm font-semibold text-slate-400">
+                DATE REPORTED
+              </p>
+
+              <p className="mt-2 font-medium text-slate-800">
+                {item.date
+                  ? new Date(item.date).toLocaleDateString("en-IN")
+                  : "Date not available"}
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
+
   );
-};
+
+}
 
 export default ShowItem;

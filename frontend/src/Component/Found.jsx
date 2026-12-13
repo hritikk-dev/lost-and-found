@@ -1,98 +1,81 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-const foundItems = [
-  {
-    id: 1,
-    name: "Apple AirPods Case",
-    category: "Electronics",
-    date: "27 Nov 2026",
-    location: "College Library",
-    description:
-      "A white AirPods charging case found on a reading table in the library.",
-    image:
-      "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
-  },
-  {
-    id: 2,
-    name: "Blue Water Bottle",
-    category: "Accessories",
-    date: "26 Nov 2026",
-    location: "Canteen",
-    description:
-      "A blue reusable water bottle found near the canteen entrance.",
-    image:
-      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600",
-  },
-  {
-    id: 3,
-    name: "Black Backpack",
-    category: "Bags",
-    date: "25 Nov 2026",
-    location: "Computer Lab",
-    description:
-      "A black backpack found under a desk in the computer laboratory.",
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-  },
-  {
-    id: 4,
-    name: "Wrist Watch",
-    category: "Accessories",
-    date: "24 Nov 2026",
-    location: "Block A",
-    description:
-      "A wrist watch found near the staircase of Block A.",
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-  },
-  {
-    id: 5,
-    name: "Notebook",
-    category: "Books",
-    date: "23 Nov 2026",
-    location: "Classroom 204",
-    description:
-      "A notebook found on a classroom desk after the lecture.",
-    image:
-      "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=600",
-  },
-  {
-    id: 6,
-    name: "Student ID Card",
-    category: "ID Card",
-    date: "22 Nov 2026",
-    location: "Main Entrance",
-    description:
-      "A student identity card found near the main entrance.",
-    image:
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600",
-  },
-];
-
 function Found() {
+
   const [search, setSearch] = useState("");
+  const [foundItems, setFoundItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const navigate = useNavigate();
 
+
+  // Fetch items from MongoDB Atlas
+  useEffect(() => {
+
+    const fetchFoundItems = async () => {
+
+      try {
+
+        const response = await fetch("http://localhost:3000/items");
+
+        if (!response.ok) {
+          throw new Error("Failed to load found items");
+        }
+
+        const data = await response.json();
+
+        // Filter only Found items
+        const items = data.items.filter(
+          (item) => item.itemType === "Found"
+        );
+
+        setFoundItems(items);
+
+      } catch (err) {
+
+        console.log("Fetch error:", err.message);
+        setError(err.message);
+
+      } finally {
+
+        setLoading(false);
+
+      }
+    };
+
+    fetchFoundItems();
+
+  }, []);
+
+
+  // Search Found Items
   const filteredItems = foundItems.filter((item) =>
     `${item.name} ${item.category} ${item.location}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
 
+
+  // Claim Item
   const handleClaim = (item) => {
     alert(`Claim request for ${item.name} will be implemented soon.`);
   };
 
+
   return (
+
     <div className="min-h-screen bg-slate-50">
 
       {/* Hero Section */}
       <section className="bg-slate-950 px-6 py-16 text-white">
+
         <div className="mx-auto max-w-7xl">
 
           <p className="mb-3 text-sm font-semibold uppercase tracking-[3px] text-blue-400">
-            Campus Lost & Found
+            LostNFind
           </p>
 
           <h1 className="max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">
@@ -106,6 +89,7 @@ function Found() {
             Browse items found around your campus.
             Someone might be searching for something you recognize.
           </p>
+
 
           {/* Search Bar */}
           <div className="mt-8 flex max-w-xl items-center gap-3 rounded-xl bg-white p-2">
@@ -130,8 +114,11 @@ function Found() {
             </button>
 
           </div>
+
         </div>
+
       </section>
+
 
       {/* Found Items Section */}
       <section className="mx-auto max-w-7xl px-6 py-14">
@@ -139,6 +126,7 @@ function Found() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
 
           <div>
+
             <p className="mb-2 text-sm font-semibold text-blue-600">
               FOUND ITEMS
             </p>
@@ -150,6 +138,7 @@ function Found() {
             <p className="mt-2 text-sm text-slate-500">
               Help return these belongings to their rightful owners.
             </p>
+
           </div>
 
           <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
@@ -158,29 +147,58 @@ function Found() {
 
         </div>
 
+
+        {/* Loading */}
+        {loading && (
+          <p className="py-10 text-center text-slate-600">
+            Loading found items...
+          </p>
+        )}
+
+
+        {/* Error */}
+        {error && (
+          <p className="py-10 text-center text-red-600">
+            {error}
+          </p>
+        )}
+
+
         {/* Item Cards */}
         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
 
-          {filteredItems.map((item) => (
+          {!loading && !error && filteredItems.map((item) => (
+
             <div
-              key={item.id}
+              key={item._id}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
 
               {/* Image */}
               <div className="relative h-56 overflow-hidden bg-slate-100">
 
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
+                {item.image?.url ? (
+
+                  <img
+                    src={item.image.url}
+                    alt={item.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+
+                ) : (
+
+                  <div className="flex h-full items-center justify-center text-slate-400">
+                    No Image Available
+                  </div>
+
+                )}
 
                 <span className="absolute left-4 top-4 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
                   Found Item
                 </span>
 
               </div>
+
 
               {/* Card Details */}
               <div className="p-5">
@@ -192,10 +210,13 @@ function Found() {
                   </span>
 
                   <span className="text-xs text-slate-400">
-                    {item.date}
+                    {item.date
+                      ? new Date(item.date).toLocaleDateString("en-IN")
+                      : "Date unavailable"}
                   </span>
 
                 </div>
+
 
                 <h3 className="text-xl font-bold text-slate-950">
                   {item.name}
@@ -205,23 +226,29 @@ function Found() {
                   {item.description}
                 </p>
 
+
                 {/* Location */}
                 <div className="my-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
+
                   <span className="text-blue-600">●</span>
+
                   {item.location}
+
                 </div>
+
 
                 {/* Buttons */}
                 <div className="flex gap-3">
 
                   <button
                     onClick={() =>
-                      alert(`Details for ${item.name}`)
+                      navigate(`/ShowItem/${item._id}`)
                     }
                     className="flex-1 rounded-lg border border-blue-600 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
                   >
                     View Details
                   </button>
+
 
                   <button
                     onClick={() => handleClaim(item)}
@@ -233,13 +260,17 @@ function Found() {
                 </div>
 
               </div>
+
             </div>
+
           ))}
 
         </div>
 
+
         {/* Empty State */}
-        {filteredItems.length === 0 && (
+        {!loading && !error && filteredItems.length === 0 && (
+
           <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center">
 
             <h3 className="text-xl font-bold text-slate-900">
@@ -251,9 +282,11 @@ function Found() {
             </p>
 
           </div>
+
         )}
 
       </section>
+
 
       {/* Bottom CTA */}
       <section className="bg-blue-600 px-6 py-12 text-center text-white">
@@ -276,7 +309,9 @@ function Found() {
       </section>
 
     </div>
+
   );
+
 }
 
 export default Found;
