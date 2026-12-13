@@ -1,50 +1,44 @@
-import { useState } from "react";
-import {  useNavigate } from "react-router-dom";
 
-const lostItems = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    date: "25 Nov 2026",
-    location: "Library Block",
-    description: "Black wireless headphones with a small scratch on the case.",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-  },
-  {
-    id: 2,
-    name: "Student ID Card",
-    category: "ID Card",
-    date: "24 Nov 2026",
-    location: "Canteen",
-    description: "University student ID card lost near the canteen.",
-    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600",
-  },
-  {
-    id: 3,
-    name: "Black Backpack",
-    category: "Bags",
-    date: "23 Nov 2026",
-    location: "Computer Lab",
-    description: "Black backpack containing notebooks and stationery.",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-  },
-  {
-    id: 4,
-    name: "Wrist Watch",
-    category: "Accessories",
-    date: "22 Nov 2026",
-    location: "Block A",
-    description: "A black wrist watch with a round dial.",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-  },
-];
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Lost() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
 
+  const [search, setSearch] = useState("");
+  const [lostItems, setLostItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch items from MongoDB Atlas through backend API
+  useEffect(() => {
+    const fetchLostItems = async () => {
+      try {
+        const response = await fetch("http://localhost:3000/items");
+
+        if (!response.ok) {
+          throw new Error("Failed to load items");
+        }
+
+        const data = await response.json();
+
+        setLostItems(data.items);
+
+      } catch (err) {
+        console.log("Fetch error:", err.message);
+        setError(err.message);
+
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLostItems();
+  }, []);
+
+  // Filter only Lost items and apply search
   const filteredItems = lostItems.filter((item) =>
+    item.itemType === "Lost" &&
     `${item.name} ${item.category} ${item.location}`
       .toLowerCase()
       .includes(search.toLowerCase())
@@ -115,17 +109,31 @@ function Lost() {
           </span>
         </div>
 
+        {/* Loading Message */}
+        {loading && (
+          <p className="py-8 text-center text-slate-600">
+            Loading lost items...
+          </p>
+        )}
+
+        {/* Error Message */}
+        {error && (
+          <p className="py-8 text-center text-red-600">
+            {error}
+          </p>
+        )}
+
         {/* Cards */}
         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
 
-          {filteredItems.map((item) => (
+          {!loading && !error && filteredItems.map((item) => (
             <div
-              key={item.id}
+              key={item._id}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
             >
               <div className="relative h-56 overflow-hidden bg-slate-100">
                 <img
-                  src={item.image}
+                  src={item.image?.url}
                   alt={item.name}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
@@ -143,7 +151,7 @@ function Lost() {
                   </span>
 
                   <span className="text-xs text-slate-400">
-                    {item.date}
+                    {new Date(item.date).toLocaleDateString("en-IN")}
                   </span>
                 </div>
 
@@ -162,7 +170,7 @@ function Lost() {
 
                 <button
                   onClick={() =>
-                    navigate(`/ShowItem/${item.id}`)
+                    navigate(`/ShowItem/${item._id}`)
                   }
                   className="w-full rounded-lg border border-blue-600 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
                 >
@@ -175,11 +183,13 @@ function Lost() {
 
         </div>
 
-        {filteredItems.length === 0 && (
+        {/* No Items Found */}
+        {!loading && !error && filteredItems.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center">
             <h3 className="text-xl font-bold text-slate-900">
               No items found
             </h3>
+
             <p className="mt-2 text-sm text-slate-500">
               Try searching with another item name or location.
             </p>
